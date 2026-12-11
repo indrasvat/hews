@@ -28,3 +28,9 @@ The normal item lookup treats a missing timestamp as a cache miss and expires an
 2. **Individual item request fails.** `fetch_item` reads the raw cached copy before the freshness check and returns that copy on `httpx.RequestError` if one exists. This also applies during a forced refresh. A feed can therefore show stale details under a freshly fetched ranking, and the TUI can show stale comments or nested replies through the same path. [client.py:308–317](../src/hews/client.py#L308-L317), [client.py:341–350](../src/hews/client.py#L341-L350), [client.py:368–374](../src/hews/client.py#L368-L374), [tui.py:556–568](../src/hews/tui.py#L556-L568)
 
 Relevant coverage includes [client tests](../tests/test_client.py) for freshness, forced refresh, offline fallback, and partial batches, [cache tests](../tests/test_cache.py) for persistence, and [TUI tests](../tests/test_tui.py) for refresh and offline status.
+
+## Recommendations
+
+1. Set maximum offline fallback ages for both section rankings and item details. Apply those limits consistently to normal loads and forced refreshes.
+2. Return cache provenance with each result and aggregate it for batches. Use it to label stale or partially cached feeds and comment trees, even when some item requests succeed.
+3. Replace cached section rankings after every valid response, including an empty list. This prevents a later outage from reviving a ranking the server already cleared.
